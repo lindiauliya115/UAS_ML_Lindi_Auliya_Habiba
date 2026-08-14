@@ -1,0 +1,85 @@
+{
+  "best_experiment": "E3",
+  "results": [
+    {
+      "accuracy": 0.9777777777777777,
+      "precision_macro": 0.9783770416379113,
+      "recall_macro": 0.9773402523402523,
+      "f1_macro": 0.9773774811213235,
+      "experiment": "E1",
+      "model": "Logistic Regression",
+      "learning_rate": "-",
+      "dropout": "-",
+      "optimizer": "LBFGS",
+      "epochs": "-"
+    },
+    {
+      "accuracy": 0.9740740740740741,
+      "precision_macro": 0.9748525325249464,
+      "recall_macro": 0.9735042735042734,
+      "f1_macro": 0.9735830136031828,
+      "experiment": "E2",
+      "model": "CNN",
+      "learning_rate": 0.001,
+      "dropout": 0.0,
+      "optimizer": "Adam",
+      "epochs": 35,
+      "best_epoch": 25,
+      "best_val_loss": 0.08487022280417107,
+      "test_loss": 0.07906876819001304
+    },
+    {
+      "accuracy": 0.9814814814814815,
+      "precision_macro": 0.9824867724867726,
+      "recall_macro": 0.9809116809116809,
+      "f1_macro": 0.9808084422625736,
+      "experiment": "E3",
+      "model": "CNN",
+      "learning_rate": 0.001,
+      "dropout": 0.3,
+      "optimizer": "Adam",
+      "epochs": 35,
+      "best_epoch": 35,
+      "best_val_loss": 0.07120796580005576,
+      "test_loss": 0.052421619218808634
+    },
+    {
+      "accuracy": 0.9777777777777777,
+      "precision_macro": 0.9794760197986004,
+      "recall_macro": 0.9770655270655271,
+      "f1_macro": 0.9768670078229237,
+      "experiment": "E4",
+      "model": "CNN",
+      "learning_rate": 0.0005,
+      "dropout": 0.3,
+      "optimizer": "Adam",
+      "epochs": 35,
+      "best_epoch": 35,
+      "best_val_loss": 0.10597946748689369,
+      "test_loss": 0.08056725727187262
+    }
+  ],
+  "top_confusions": [
+    [
+      2,
+      8,
+      1
+    ],
+    [
+      1,
+      8,
+      7
+    ],
+    [
+      1,
+      8,
+      2
+    ],
+    [
+      1,
+      4,
+      6
+    ]
+  ],
+  "misclassified_count": 5
+}

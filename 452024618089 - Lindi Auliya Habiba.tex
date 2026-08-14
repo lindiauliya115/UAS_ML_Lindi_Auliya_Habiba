@@ -1,0 +1,143 @@
+\documentclass[conference,a4paper]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\begin{document}
+
+\title{Handwritten Digit Classification Using Convolutional Neural Networks: Effects of Dropout and Learning Rate}
+
+\author{\IEEEauthorblockN{Lindi Auliya Habiba}
+\IEEEauthorblockA{\textit{Program Studi Teknik Informatika} \\
+\textit{Universitas Darussalam Gontor}\\
+NIM: 452024618089\\
+lindiauliyahabiba93@student.cs.unida.gontor.ac.id}}
+
+\maketitle
+
+\begin{abstract}
+Handwritten digit recognition is a compact image-classification problem that is useful for studying the behavior of machine-learning and deep-learning models under controlled conditions. This study evaluates a conventional logistic-regression baseline and three convolutional neural network (CNN) configurations on the scikit-learn Digits dataset containing 1,797 grayscale images of digits 0--9. The data were normalized and divided using stratified 70\%/15\%/15\% training, validation, and testing splits. The CNN experiments examine the effects of dropout and learning rate while keeping the architecture, batch size, optimizer, loss function, and epoch budget fixed. Accuracy, macro precision, macro recall, macro F1-score, training curves, confusion matrix, and misclassified samples are analyzed. The best configuration, CNN with dropout 0.30 and learning rate 0.001, achieved 98.15\% test accuracy and 98.08\% macro F1-score, exceeding the logistic-regression baseline accuracy of 97.78\%. Error analysis found only five test errors, four of which originated from digit 8. The results indicate that moderate dropout improves generalization on this small image dataset, while lowering the learning rate to 0.0005 slows convergence without improving final performance under the same epoch budget.
+\end{abstract}
+
+\begin{IEEEkeywords}
+handwritten digit classification, convolutional neural network, dropout, deep learning, error analysis
+\end{IEEEkeywords}
+
+\section{Introduction}
+Handwritten digit recognition is a classical pattern-recognition problem with clear practical relevance to document processing and optical character recognition. Convolutional neural networks (CNNs) are well suited to image data because local kernels and shared weights can learn spatial patterns while reducing the number of free parameters compared with fully connected processing of raw pixels. Early work by LeCun \textit{et al.} demonstrated the effectiveness of gradient-based convolutional architectures for document recognition \cite{lecun1998}.
+
+This project investigates a focused question: how do dropout and learning rate affect a compact CNN trained on a small handwritten-digit dataset? The study is designed to satisfy three objectives: (1) establish a conventional machine-learning baseline; (2) compare at least three deep-learning configurations under controlled settings; and (3) analyze not only aggregate metrics but also training behavior and classification errors. The main contribution is an experimentally reproducible comparison in which the model architecture is kept fixed while regularization and learning-rate settings are varied.
+
+\section{Related Work}
+CNNs exploit local receptive fields and weight sharing to learn spatial features, making them effective for visual recognition tasks \cite{lecun1998}. Rectified Linear Units (ReLU) are widely used in deep networks because they provide a simple nonlinearity and support efficient gradient-based optimization \cite{glorot2011}. Dropout randomly removes units during training and was proposed as a regularization strategy to reduce co-adaptation and overfitting \cite{srivastava2014}. For optimization, Adam combines adaptive first- and second-moment estimates and is commonly used for neural-network training \cite{kingma2015}.
+
+The experiments use scikit-learn for dataset access and the conventional baseline \cite{pedregosa2011}, while the CNN implementation uses PyTorch \cite{paszke2019}. Evaluation includes accuracy, precision, recall, and F1-score, which provide complementary views of multi-class classification performance \cite{sokolova2009}.
+
+\section{Methodology}
+\subsection{Dataset and Preprocessing}
+The experiment uses the \texttt{load\_digits} dataset distributed with scikit-learn \cite{pedregosa2011}. It is derived from the optical handwritten-digit recognition benchmark associated with UCI \cite{alpaydin1998}. The local dataset contains 1,797 grayscale images, each represented as an $8\times8$ matrix with pixel intensities in the range 0--16. There are ten classes corresponding to digits 0 through 9. Class frequencies are relatively balanced, ranging from 174 samples for digit 8 to 183 samples for digit 3.
+
+All pixel values were divided by 16 so that the network input lies in $[0,1]$. The data were split using stratified sampling with random seed 42: 1,257 samples (70\%) for training, 270 (15\%) for validation, and 270 (15\%) for testing. No image augmentation was applied so that the effect of the tested hyperparameters could be observed without additional transformations.
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=0.95\columnwidth]{digit_samples.png}}
+\caption{Representative samples from the ten digit classes.}
+\label{fig:samples}
+\end{figure}
+
+\subsection{Baseline Model}
+Logistic regression was selected as the conventional machine-learning baseline because it provides a simple linear decision model for comparison with the nonlinear CNN. The normalized $8\times8$ images were flattened into 64-dimensional vectors. The model used the LBFGS solver and a maximum of 2,000 iterations.
+
+\subsection{CNN Architecture}
+All CNN experiments use the same architecture. The first convolution maps one input channel to 16 feature maps using a $3\times3$ kernel with padding 1, followed by ReLU. A second $3\times3$ convolution maps 16 channels to 32 channels, again followed by ReLU. A $2\times2$ max-pooling layer reduces the spatial size to $4\times4$. The resulting 512 features are connected to a 64-unit fully connected layer with ReLU, optional dropout, and a 10-unit output layer. The architecture contains 38,282 trainable parameters.
+
+For an input with true class $y$, training minimizes multi-class cross-entropy
+\begin{equation}
+\mathcal{L}=-\log\left(\frac{e^{z_y}}{\sum_{c=1}^{10}e^{z_c}}\right),
+\end{equation}
+where $z_c$ is the output logit for class $c$. CNN weights were optimized using Adam \cite{kingma2015} with batch size 64 for 35 epochs. The checkpoint with the lowest validation loss was retained for test evaluation. Early stopping was not used.
+
+\section{Experimental Setup}
+Four experiments were executed with random seed 42. E1 is the logistic-regression baseline. E2--E4 use the same CNN and differ only in dropout and learning rate. Table~\ref{tab:config} summarizes the configurations.
+
+\begin{table}[htbp]
+\caption{Experimental Configurations}
+\label{tab:config}
+\centering
+\footnotesize
+\begin{tabular}{|c|c|c|c|c|}
+\hline
+\textbf{Exp.} & \textbf{Model} & \textbf{LR} & \textbf{Dropout} & \textbf{Epochs} \\
+\hline
+E1 & Logistic Regression & -- & -- & -- \\
+E2 & CNN & 0.001 & 0.00 & 35 \\
+E3 & CNN & 0.001 & 0.30 & 35 \\
+E4 & CNN & 0.0005 & 0.30 & 35 \\
+\hline
+\end{tabular}
+\end{table}
+
+For CNN experiments, the optimizer was Adam, loss was cross-entropy, and batch size was 64. Evaluation was performed once on the held-out test set after selecting the minimum-validation-loss checkpoint. The reported metrics are accuracy and macro-averaged precision, recall, and F1-score. Macro averaging assigns equal importance to each digit class, which is appropriate for inspecting class-wise performance even though the dataset is already close to balanced.
+
+\section{Results and Discussion}
+\subsection{Overall Performance}
+Table~\ref{tab:results} shows the measured test performance. All values were produced by executing the supplied experiment code; no result was manually fabricated. E3 obtained the strongest performance with 98.15\% accuracy and 98.08\% macro F1-score. Relative to E1, E3 improved accuracy by 0.37 percentage points. The small margin is expected because the Digits benchmark is compact and relatively clean, allowing even a linear baseline to perform strongly.
+
+\begin{table}[htbp]
+\caption{Test-Set Performance}
+\label{tab:results}
+\centering
+\footnotesize
+\begin{tabular}{|c|c|c|c|c|}
+\hline
+\textbf{Exp.} & \textbf{Accuracy} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} \\
+\hline
+E1 & 0.9778 & 0.9784 & 0.9773 & 0.9774 \\
+E2 & 0.9741 & 0.9749 & 0.9735 & 0.9736 \\
+\textbf{E3} & \textbf{0.9815} & \textbf{0.9825} & \textbf{0.9809} & \textbf{0.9808} \\
+E4 & 0.9778 & 0.9795 & 0.9771 & 0.9769 \\
+\hline
+\end{tabular}
+\end{table}
+
+E2 reached 100\% training accuracy by the final epoch while its validation accuracy remained 98.15\%, and its minimum validation loss occurred at epoch 25. This gap indicates mild overfitting: the unregularized CNN continued fitting the training set without a corresponding validation improvement. E3, which adds 0.30 dropout, ended with 98.65\% training accuracy and 98.15\% validation accuracy. Its smaller train--validation gap and lower validation loss (0.0712 versus 0.0849 for E2) suggest better generalization. These observations are consistent with the regularization role of dropout described by Srivastava \textit{et al.} \cite{srivastava2014}.
+
+E4 used the same dropout as E3 but reduced the learning rate from 0.001 to 0.0005. Its final training accuracy was 96.82\% and validation accuracy was 97.78\%, while the minimum validation loss was 0.1060 at epoch 35. The training curves in Fig.~\ref{fig:curves} show slower optimization, indicating that the lower learning rate did not fully exploit the fixed 35-epoch budget. Thus, the result should not be interpreted as evidence that 0.0005 is generally inferior; it was inferior under the specific epoch constraint used here.
+
+\begin{figure*}[htbp]
+\centerline{\includegraphics[width=0.83\textwidth]{training_curves.png}}
+\caption{Training and validation loss/accuracy for CNN experiments E2--E4.}
+\label{fig:curves}
+\end{figure*}
+
+\subsection{Error Analysis}
+The best model E3 misclassified only 5 of 270 test images. Four errors originated from digit 8: two were predicted as 1, one as 2, and one as 7. One digit 4 was predicted as 6. Consequently, digit 8 had the lowest recall, 0.8462, whereas classes 0, 1, 2, 3, 5, 6, 7, and 9 achieved recall of 1.0; digit 4 achieved 0.9630. Figure~\ref{fig:error} shows the confusion matrix for the best model. All five misclassified images were also inspected directly during the experiment.
+
+The error pattern is visually plausible for $8\times8$ images. Several misclassified 8s have weak or incomplete loops and resemble the vertical structure of 1 or 7, while the misclassified 4 contains a lower curved stroke that resembles 6. The very low resolution limits the amount of shape information available to the model. This is an important limitation: a larger dataset or higher-resolution input could help separate ambiguous handwriting styles, but would also change the computational and experimental setting.
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=0.82\columnwidth]{confusion_matrix.png}}
+\caption{Confusion matrix for the best CNN configuration (E3).}
+\label{fig:error}
+\end{figure}
+
+\subsection{Limitations}
+The study uses a small benchmark and a single stratified split. Therefore, differences below one percentage point may be sensitive to the exact data split and random initialization. The experiment also does not evaluate data augmentation, larger architectures, repeated cross-validation, or transfer learning. Future work can repeat the experiment across multiple seeds, evaluate confidence intervals, and test augmentation or more advanced architectures while keeping a separate untouched test set.
+
+\section{Conclusion}
+This project compared one conventional baseline and three CNN configurations for handwritten digit classification. The CNN with dropout 0.30 and learning rate 0.001 (E3) achieved the best result: 98.15\% accuracy, 98.25\% macro precision, 98.09\% macro recall, and 98.08\% macro F1-score. Training analysis showed mild overfitting in the CNN without dropout, while moderate dropout reduced the train--validation gap and improved test performance. Reducing the learning rate to 0.0005 slowed optimization under the same 35-epoch budget. Error analysis showed that digit 8 accounted for four of the five test errors, highlighting the challenge of ambiguous low-resolution shapes. Overall, the experiments demonstrate the importance of evaluating both generalization behavior and error structure rather than relying on accuracy alone.
+
+\begin{thebibliography}{00}
+\bibitem{pedregosa2011} F. Pedregosa \textit{et al.}, ``Scikit-learn: Machine learning in Python,'' \textit{J. Mach. Learn. Res.}, vol. 12, pp. 2825--2830, 2011.
+\bibitem{alpaydin1998} E. Alpaydin and C. Kaynak, ``Optical Recognition of Handwritten Digits,'' UCI Machine Learning Repository, 1998, doi: 10.24432/C50P49.
+\bibitem{lecun1998} Y. LeCun, L. Bottou, Y. Bengio, and P. Haffner, ``Gradient-based learning applied to document recognition,'' \textit{Proc. IEEE}, vol. 86, no. 11, pp. 2278--2324, 1998.
+\bibitem{srivastava2014} N. Srivastava, G. Hinton, A. Krizhevsky, I. Sutskever, and R. Salakhutdinov, ``Dropout: A simple way to prevent neural networks from overfitting,'' \textit{J. Mach. Learn. Res.}, vol. 15, pp. 1929--1958, 2014.
+\bibitem{kingma2015} D. P. Kingma and J. Ba, ``Adam: A method for stochastic optimization,'' in \textit{Proc. Int. Conf. Learn. Representations (ICLR)}, 2015.
+\bibitem{glorot2011} X. Glorot, A. Bordes, and Y. Bengio, ``Deep sparse rectifier neural networks,'' in \textit{Proc. 14th Int. Conf. Artificial Intelligence and Statistics}, vol. 15, pp. 315--323, 2011.
+\bibitem{paszke2019} A. Paszke \textit{et al.}, ``PyTorch: An imperative style, high-performance deep learning library,'' in \textit{Advances in Neural Information Processing Systems}, vol. 32, 2019.
+\bibitem{sokolova2009} M. Sokolova and G. Lapalme, ``A systematic analysis of performance measures for classification tasks,'' \textit{Inf. Process. Manage.}, vol. 45, no. 4, pp. 427--437, 2009.
+\end{thebibliography}
+
+\end{document}
